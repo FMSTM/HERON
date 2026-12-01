@@ -22,16 +22,16 @@ files:
     ru_sha256: "a82f4eef881fde7be1cd41f9c5c408d02f3f5591f8c437a7ce0ddb1714fe22cc"
     en_status: current
   - path: guide/04-theme.md
-    ru_sha256: "b225dceb0476707b783760402b0b8d77613aba6b6fce80366697fc1135134398"
+    ru_sha256: "bc915e7a21707a5eeb32ff314c970305d7d1bbc54809fb75038b4dd8c778fe27"
     en_status: current
   - path: guide/05-seo.md
     ru_sha256: "61fb3fcd9a14560ab4276e2e849e77eded79beaf14e706e959ff3b5a3a177a66"
     en_status: current
   - path: guide/06-deploy.md
-    ru_sha256: "b56a2ea88160b54a95a890435a832154d24131279f5cf06ccfcd73b4c418242e"
+    ru_sha256: "ea1178cf48a7a2124de6d5dbaadb4454c2446c1cb2baa1ac988ee974fa25d7ac"
     en_status: current
   - path: guide/07-theme-author.md
-    ru_sha256: "3c286213625702707ef1c0d8d6cae2f10dc79a73b1371a43494216f0bdddc4c4"
+    ru_sha256: "a49cdf3e9dbe10a26b3cc1fff8dbf9a954296a8ad326eb88bea84a40936bf074"
     en_status: current
   - path: roles/architect.md
     ru_sha256: "357ccd262a83d03b911520e0effc32427904e786d1a691946673e2e0774cf2da"
@@ -49,7 +49,7 @@ files:
     ru_sha256: "7162aa68a2b3471191225c6303d0d77ae320ded9f7d5c104e5c8bd79274ba31f"
     en_status: current
   - path: spec/20-data-contract.md
-    ru_sha256: "beddc12a63d50a8976acbb4d4e16e19fe5bae10e85e05a6fc154ac6c1cd35647"
+    ru_sha256: "ca1e78a00db52bcbe602c4f5bd7f2d1cd12b4731f61ff914f74f993af9fde478"
     en_status: current
   - path: spec/21-engine.md
     ru_sha256: "61fc572b8fe570d7c8a9ccddf3ff8ed7345aca4024a92e31da7100d05f3e36ce"

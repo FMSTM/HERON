@@ -264,7 +264,7 @@ Everything a template can use:
 | `cover_url(page, min_width=1200)` | absolute address of a cover no narrower than `min_width`; no cover - an empty string. There is also a filter: `{{ page|cover_url }}` |
 | `robots_meta` | the string for `<meta name="robots">`: large previews on an indexable page of a production build (prod), `noindex, nofollow` on a closed one |
 | `env` | the build environment: `env.indexable`, `env.analytics` |
-| `services` | embedded HERON services of this build: `services.chat.enabled`, `services.chat.ui` (`full` or `none`) - to hide or move your own contact button (`20` §5) |
+| `services` | embedded HERON services of this build: `services.heron.enabled` (the HERON script is connected - show the consent banner, [below](#heron-consent)), `services.chat.enabled`, `services.chat.ui` (`full` or `none`) - to hide or move your own contact button (`20` §5) |
 | `theme` | `theme.yaml` as a model: `theme.types`, `theme.images` |
 | `pages` | the whole site: all pages of all languages (`pages.of_lang('ru')`, `pages.of_type('article', 'ru')`, `pages.by_url`); a page by key is more convenient through `page_of` |
 | `absolute(url)` | an absolute address on the build domain; there is also a filter `{{ url|absolute }}` |
@@ -398,13 +398,50 @@ The engine serves pages with the browser security rule (CSP) `script-src 'self'`
 - **data for a script goes in `data-*` attributes** on the `<script src=…>` tag or on an element, as in `base.html` of the starter theme;
 - **everything is your own.** Fonts, pictures, styles and scripts come from `assets/` of the theme and `media/` of the site. A font from another server, a script or a picture from a CDN the browser will not load: download the file and put it into `assets/`;
 - **styles are fine** both as a file and as a `style=` attribute;
-- **analytics counters** are the only exception: the engine allows their addresses itself, for the counters turned on in `site.yaml`. Include them as `partials/analytics.html` of the starter theme does.
+- **analytics counters** are an exception: the engine allows their addresses itself, for the counters turned on in `site.yaml`. Include them as `partials/analytics.html` of the starter theme does. The second exception is HERON services (`services:`): the engine both inserts and allows their script itself, the theme does not include it.
 
 If your theme is of an older version and has an inline script:
 
 1. move the code into a theme file (`assets/site.js`);
 2. pass data (counter numbers and the like) as `data-*` attributes on the `<script src="{{ asset('site.js') }}">` tag;
 3. run `check`: it shows an inline script in the theme as a warning.
+
+## The HERON script and the visitor's consent <a id="heron-consent"></a>
+
+The engine inserts the HERON script (`services.heron`) itself, the theme does not connect it. But the visitor's choice - whether they agree to analytics or not - is known only to the theme: it has to pass it to the script. Before consent the script sends only anonymous page views and keeps nothing in the browser.
+
+- **When.** `services.heron.enabled` - the script is connected in this build. Then always show the consent banner, even without `analytics` counters and in the dev build: this is intended, the site asks for analytics consent in any case.
+- **How.** The choice goes with a call to `window.heron.analytics.consent(true)` ("Accept") or `consent(false)` ("Decline"). The script loads `async` and can arrive later than yours: then wait for the `heron:ready` event on `document`.
+- **Again on every page.** The theme keeps its own choice (in the white theme - `localStorage` `heron-consent`: `yes` or `no`) and passes it again on every page. The script remembers the choice in `localStorage` under the `heron:c` key (`1` or `0`): if it matches, there is no need to call.
+
+This is what `assets/site.js` of the white theme does; in short:
+
+```html
+<script src="{{ asset('site.js') }}"{% if services.heron.enabled %} data-heron="1"{% endif %}></script>
+```
+
+```js
+// assets/site.js: the visitor's choice - to the HERON script
+var heronOn = document.currentScript && document.currentScript.dataset.heron;
+function heronConsent(value, onlyIfDiffers) {
+  if (!heronOn) return;
+  if (onlyIfDiffers) {
+    var known = null;
+    try { known = localStorage.getItem("heron:c"); } catch (e) {}
+    if (known === (value ? "1" : "0")) return;
+  }
+  function send() {
+    var h = window.heron;
+    if (h && h.analytics && h.analytics.consent) { h.analytics.consent(value); return true; }
+    return false;
+  }
+  if (!send()) document.addEventListener("heron:ready", send, { once: true });
+}
+// "Accept": heronConsent(true, false); "Decline": heronConsent(false, false);
+// on page load with a saved choice: heronConsent(choice, true)
+```
+
+**The chat button.** The chat (through the HERON script or `services.chat` with `ui: full`) draws its own button at the bottom right: `right: 20px; bottom: 20px`, about 60 pixels. Move your own floating contact button away from there or hide it when the service is on: `{% if not services.heron.enabled and not services.chat.enabled %}…{% endif %}`. The build does not know whether the dashboard turns the chat on through the HERON script, so with `services.heron.enabled` keep the corner free. Before the choice the consent banner can cover the button - only for a while: after the choice the banner goes away.
 
 ## How to check a theme
 

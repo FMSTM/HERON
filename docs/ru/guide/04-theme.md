@@ -264,7 +264,7 @@ images:
 | `cover_url(page, min_width=1200)` | абсолютный адрес обложки шириной не меньше `min_width`; обложки нет - пустая строка. Есть и фильтр: `{{ page|cover_url }}` |
 | `robots_meta` | строка для `<meta name="robots">`: крупные превью на индексируемой странице боевой сборки (prod), `noindex, nofollow` на закрытой |
 | `env` | окружение сборки: `env.indexable`, `env.analytics` |
-| `services` | встраиваемые сервисы HERON этой сборки: `services.chat.enabled`, `services.chat.ui` (`full` или `none`) - спрятать или сдвинуть свою кнопку связи (`20` §5) |
+| `services` | встраиваемые сервисы HERON этой сборки: `services.heron.enabled` (скрипт HERON подключён - показать плашку согласия, [ниже](#heron-consent)), `services.chat.enabled`, `services.chat.ui` (`full` или `none`) - спрятать или сдвинуть свою кнопку связи (`20` §5) |
 | `theme` | `theme.yaml` моделью: `theme.types`, `theme.images` |
 | `pages` | весь сайт: все страницы всех языков (`pages.of_lang('ru')`, `pages.of_type('article', 'ru')`, `pages.by_url`); страница по ключу удобнее через `page_of` |
 | `absolute(url)` | абсолютный адрес на домене сборки; есть и фильтр `{{ url|absolute }}` |
@@ -398,13 +398,50 @@ faq: Вопросы и ответы
 - **данные для скрипта - атрибутами `data-*`** на теге `<script src=…>` или на элементе, как в `base.html` стартовой темы;
 - **всё своё.** Шрифты, картинки, стили и скрипты - из `assets/` темы и `media/` сайта. Шрифт с чужого сервера, скрипт или картинку с CDN браузер не загрузит: скачайте файл и положите в `assets/`;
 - **стили можно** и файлом, и атрибутом `style=`;
-- **счётчики аналитики** - единственное исключение: их адреса движок разрешает сам, для счётчиков, включённых в `site.yaml`. Подключайте их, как `partials/analytics.html` стартовой темы.
+- **счётчики аналитики** - исключение: их адреса движок разрешает сам, для счётчиков, включённых в `site.yaml`. Подключайте их, как `partials/analytics.html` стартовой темы. Второе исключение - сервисы HERON (`services:`): их скрипт движок и вставляет, и разрешает сам, тема его не подключает.
 
 Если ваша тема старой версии и в ней есть встроенный скрипт:
 
 1. перенесите код в файл темы (`assets/site.js`);
 2. данные (номера счётчиков и подобное) передавайте атрибутами `data-*` на теге `<script src="{{ asset('site.js') }}">`;
 3. запустите `check`: встроенный скрипт в теме он показывает предупреждением.
+
+## Скрипт HERON и согласие посетителя <a id="heron-consent"></a>
+
+Скрипт HERON (`services.heron`) движок вставляет сам, тема его не подключает. Но выбор посетителя - согласен он на аналитику или нет - знает только тема: его надо передать скрипту. До согласия скрипт шлёт только обезличенные просмотры и ничего не хранит в браузере.
+
+- **Когда.** `services.heron.enabled` - скрипт подключён в этой сборке. Тогда показывайте плашку согласия всегда, даже без счётчиков `analytics` и в дев-сборке: так решено, согласие на аналитику сайт спрашивает в любом случае.
+- **Как.** Выбор уходит вызовом `window.heron.analytics.consent(true)` («Принять») или `consent(false)` («Отказаться»). Скрипт грузится `async` и может прийти позже вашего: тогда ждите события `heron:ready` на `document`.
+- **Повтор на каждой странице.** Свой выбор тема хранит сама (в белой теме - `localStorage` `heron-consent`: `yes` или `no`) и на каждой странице передаёт его снова. Скрипт помнит выбор в `localStorage` под ключом `heron:c` (`1` или `0`): совпадает - вызывать не нужно.
+
+Так делает `assets/site.js` белой темы; коротко:
+
+```html
+<script src="{{ asset('site.js') }}"{% if services.heron.enabled %} data-heron="1"{% endif %}></script>
+```
+
+```js
+// assets/site.js: выбор посетителя - скрипту HERON
+var heronOn = document.currentScript && document.currentScript.dataset.heron;
+function heronConsent(value, onlyIfDiffers) {
+  if (!heronOn) return;
+  if (onlyIfDiffers) {
+    var known = null;
+    try { known = localStorage.getItem("heron:c"); } catch (e) {}
+    if (known === (value ? "1" : "0")) return;
+  }
+  function send() {
+    var h = window.heron;
+    if (h && h.analytics && h.analytics.consent) { h.analytics.consent(value); return true; }
+    return false;
+  }
+  if (!send()) document.addEventListener("heron:ready", send, { once: true });
+}
+// «Принять»: heronConsent(true, false); «Отказаться»: heronConsent(false, false);
+// при загрузке страницы с сохранённым выбором: heronConsent(выбор, true)
+```
+
+**Кнопка чата.** Чат (через скрипт HERON или `services.chat` с `ui: full`) рисует свою кнопку справа внизу: `right: 20px; bottom: 20px`, около 60 пикселей. Свою плавающую кнопку связи уберите оттуда или спрячьте, когда сервис включён: `{% if not services.heron.enabled and not services.chat.enabled %}…{% endif %}`. Включит ли кабинет чат через скрипт HERON, сборка не знает, поэтому при `services.heron.enabled` держите угол свободным. Плашка согласия до выбора может перекрыть кнопку - это ненадолго: после выбора плашка уходит.
 
 ## Как проверить тему
 

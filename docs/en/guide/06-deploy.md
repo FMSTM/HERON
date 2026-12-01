@@ -192,6 +192,35 @@ The certificate of the mirrors must cover their names too (one certificate for a
 
 **The outer nginx adds no headers of its own and does not cache.** No `add_header Cache-Control`, `expires`, `Content-Security-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `Referrer-Policy` or `proxy_cache` in these blocks, and no `gzip` for them either: the site image gives the headers and the compression, and a second set from the outer nginx would double them or override them, while a cache on the proxy would serve an old page after a deployment. The `proxy_set_header` lines of the sample are needed: by `X-Forwarded-For` the image learns the visitor address for its log. The inner config, in turn, knows nothing about domains: mirrors and https live only here.
 
+### The HERON script on the site <a id="heron-script"></a>
+
+One HERON script per site - HERON analytics and the chat, as set in the HERON dashboard. The site knows only the site number from the dashboard (the "Sites" section): it goes into `site.yaml` or into the configurator (the "HERON services" group, the "HERON site number" field):
+
+```yaml
+services:
+  heron: hs_01JDX8Q7M2K9V4T6R3N5P8W1ZC       # the short form: only the site number
+```
+
+The default hub is the production one (`https://hub.heron.software`). For the dev hub and first tries - a block:
+
+```yaml
+services:
+  heron:
+    site: hs_01JDX8Q7M2K9V4T6R3N5P8W1ZC
+    env:
+      dev: {hub: https://dev-hub.heron.software}   # the dev build goes to the dev hub
+      prod: {}                                     # the working one - to production
+```
+
+The engine inserts one `l.js` tag with the site number into the `<head>` of every page of an enabled build and opens the hub in the browser security policy; the theme does nothing for it. What to load - analytics, the chat - is decided by the dashboard: the chat is turned on there with a button, without rebuilding the site.
+
+- **The chat and the HERON script.** If both `services.heron` and the older `services.chat` are on, a shared build connects only the HERON script and skips the chat tag with a warning: otherwise the widget would come twice. When moving to `services.heron`, turn the chat on in the HERON dashboard and remove `services.chat` (or clear the chat key in the studio). Environments that do not overlap (`chat` on dev, `heron` on prod) - each works in its own.
+- **Allowed addresses.** In the HERON dashboard add every domain where the script must work to the site's allowed addresses - the dev domain too: the hub answers only addresses it knows.
+- **The number is not a secret**, it is visible in the page code. An empty number - the script is not connected, the build is green, the report has a "no number" note; clearing the number in the studio turns the script off, the block with the hub and the environments stays.
+- **Consent and privacy.** Before the visitor's consent the script sends only anonymous page views and keeps nothing in the browser; after "Accept" it keeps the choice and a visitor id. With `services.heron` the white theme always shows the "Accept / Decline" banner - also in the dev build without counters: this is intended, the site asks for analytics consent in any case. A custom theme passes the choice itself - [04 · Theme and design](04-theme.md#heron-consent). Mention HERON analytics and the chat in the privacy policy.
+
+Details - `20` §5, "`services.heron`".
+
 ### The HERON Chat chat on the site <a id="heron-chat"></a>
 
 The chat is connected with one block in `site.yaml` or in the configurator (the "HERON services" group), the theme does nothing for it:
@@ -204,7 +233,7 @@ services:
     env: [dev]                                # first only on the dev build
 ```
 
-The engine itself inserts the chat script into the pages of that build and opens the browser security policy for it. Check two places outside the site: in the HERON Chat dashboard add every domain where the chat must work to the chat's allowed addresses (the working domain with `www.` is there by default, the dev domain is not, and without it the widget does not open), and mention the chat in the privacy policy: it keeps a visitor id in the browser and loads without cookie consent, as a functional part of the site. The key appears in the dashboard after the domain is bound: until then the block can live without `widget` - the chat is simply not connected, the build is green. Clearing the key in the studio turns the chat off. When everything works on dev, add `prod` to `env`. Details - `20` §5, "The `services` block".
+The engine itself inserts the chat script into the pages of that build and opens the browser security policy for it. Check two places outside the site: in the HERON Chat dashboard add every domain where the chat must work to the chat's allowed addresses (the working domain with `www.` is there by default, the dev domain is not, and without it the widget does not open), and mention the chat in the privacy policy: it keeps a visitor id in the browser and loads without cookie consent, as a functional part of the site. The key appears in the dashboard after the domain is bound: until then the block can live without `widget` - the chat is simply not connected, the build is green. Clearing the key in the studio turns the chat off. When everything works on dev, add `prod` to `env`. For new sites the [HERON script](#heron-script) is handier: the chat is turned on in it in the dashboard. Details - `20` §5, "The `services` block".
 
 ### Security headers, methods and the log <a id="security-headers"></a>
 

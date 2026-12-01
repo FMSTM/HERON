@@ -375,3 +375,16 @@ def test_browser_banner_passes_consent_to_heron(site, tmp_path):
                 browser.close()
     finally:
         server.shutdown()
+
+
+def test_domain_note_does_not_stop_a_strict_prod_build(site, tmp_path):
+    """Сведение про домен в кабинете есть и в prod, но `--strict` его не считает."""
+    _set_services(site, {"heron": SITE})
+    check = CliRunner().invoke(
+        main, ["check", str(site), "--strict", "--env", "prod", "--notes", "en"]
+    )
+    assert check.exit_code == 0, check.output
+    assert "allowed addresses in the HERON dashboard" in check.output
+    built = pipeline.run(site, dist=tmp_path / "d", strict=True, env=BuildEnv.resolve("prod"))
+    assert not built.failed, [str(e) for e in built.collector.errors]
+    assert any(n.message.key == "services_domain_heron" for n in built.collector.notes)

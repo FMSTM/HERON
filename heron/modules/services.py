@@ -444,21 +444,23 @@ def csp(config: SiteConfig, env_name: str) -> dict[str, list[str]]:
     return out
 
 
-def cors_notes(config: SiteConfig, env_name: str, collector: Collector) -> None:
-    """Сведение: чат включён в непроизводственной сборке - домен в кабинет чата.
+def domain_notes(config: SiteConfig, env_name: str, collector: Collector) -> None:
+    """Сведение для каждой сборки, где сервис HERON (скрипт или чат) включён.
 
-    Хаб чата пускает только адреса из настроек виджета в кабинете (по умолчанию
-    домен сайта и www.домен). Дев-домен туда надо добавить руками, иначе виджет
-    не откроется (403). Не предупреждение: сборка от этого не зависит.
+    Хаб отвечает только адресам из кабинета (Origin страницы): у скрипта HERON -
+    разрешённые адреса сайта, у чата - виджета. Правило одно для всех сборок,
+    у дева особого статуса нет: сведение называет домен именно этой сборки
+    (`site.domains.<env>`, иначе `site.domain`). Не предупреждение: `--strict`
+    его не считает, сборка от него не зависит.
     """
-    if env_name == "prod" or not any(s.name == "chat" for s in active(config, env_name)):
-        return
     domain = config.site.domains.get(env_name) or config.site.domain
-    collector.note(
-        Msg("services_chat_cors", env=env_name, domain=domain),
-        path="site.yaml",
-        kind="прочее",
-    )
+    for service in active(config, env_name):
+        if service.name in ("heron", "chat"):
+            collector.note(
+                Msg(f"services_domain_{service.name}", env=env_name, domain=domain),
+                path="site.yaml",
+                kind="прочее",
+            )
 
 
 def key_notes(config: SiteConfig, env_name: str, collector: Collector) -> None:

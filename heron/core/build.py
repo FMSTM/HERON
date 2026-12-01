@@ -266,10 +266,10 @@ def run(
     rooted(site_root, theme_dir)
     strict = strict or config.build.fail_on_warning
     for_env(config, env)
-    # встраиваемые сервисы: ключ, адрес, окружения (E047); чат на дев-домене -
-    # сведение про разрешённые адреса в кабинете
+    # встраиваемые сервисы: ключ, адрес, окружения (E047); у каждой сборки с
+    # включённым сервисом - сведение про её домен в разрешённых адресах кабинета
     services_module.verify(config, collector)
-    services_module.cors_notes(config, env.name, collector)
+    services_module.domain_notes(config, env.name, collector)
     services_module.key_notes(config, env.name, collector)
     services_module.conflict_warnings(config, env.name, collector)
     # адрес без слеша: относительная ссылка шаблона уходит от папки страницы (E046)
@@ -1288,7 +1288,7 @@ def check(
     templates_check.mutations(site_root, theme_dir, config, collector, hooks)
     env = env or BuildEnv.resolve(None)
     services_module.verify(config, collector)
-    services_module.cors_notes(config, env.name, collector)
+    services_module.domain_notes(config, env.name, collector)
     services_module.key_notes(config, env.name, collector)
     services_module.conflict_warnings(config, env.name, collector)
     site = content(site_root, config, theme, theme_dir, hooks, collector, drafts, env.is_prod)

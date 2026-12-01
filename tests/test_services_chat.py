@@ -9,7 +9,7 @@
 - тема видит `services.chat.enabled` и `services.chat.ui`;
 - конфигуратор: `chat` в ответах пишет `services.chat`, формат проверяется;
 - просмотр студии получает те же origin в своей CSP;
-- чат на непроизводственной сборке - сведение про разрешённые адреса.
+- у каждой сборки с чатом - сведение про её домен в разрешённых адресах.
 """
 
 from __future__ import annotations
@@ -231,9 +231,9 @@ def test_tag_on_every_page_of_the_enabled_env_only(site, tmp_path):
     dev_csp = _csp((tmp_path / "dev" / ".heron-nginx.conf").read_text(encoding="utf-8"))
     prod_csp = _csp((tmp_path / "prod" / ".heron-nginx.conf").read_text(encoding="utf-8"))
     assert DEV_HUB in dev_csp and DEV_HUB not in prod_csp
-    # чат на дев-сборке - сведение про разрешённые адреса, не предупреждение
-    assert any(n.message.key == "services_chat_cors" for n in dev.collector.notes)
-    assert not any(n.message.key == "services_chat_cors" for n in prod.collector.notes)
+    # сборка с чатом - сведение про её домен, не предупреждение; без чата - нет
+    assert any(n.message.key == "services_domain_chat" for n in dev.collector.notes)
+    assert not any(n.message.key.startswith("services_domain") for n in prod.collector.notes)
 
 
 def test_bad_key_stops_check_and_build(site, tmp_path):

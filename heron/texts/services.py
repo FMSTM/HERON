@@ -19,7 +19,8 @@ TEXT: dict[str, dict[str, str]] = {
         "services_reserved_hint": "уберите блок из site.yaml: сервис появится в следующих версиях HERON",
         "services_bad_env": "{where}: имя окружения {value!r} не подходит",
         "services_env_hint": "имена окружений сборки - строчная латиница, цифры и дефис: dev, prod, stage",
-        "services_chat_cors": "чат включён в сборке {env}: добавьте {domain} в разрешённые адреса чата в кабинете HERON Chat, иначе виджет не откроется (хаб отвечает 403)",
+        "services_domain_heron": "HERON: сайт {domain} (сборка {env}) - этот домен должен быть в разрешённых адресах сайта в кабинете HERON, иначе хаб не ответит скрипту (403)",
+        "services_domain_chat": "HERON: сайт {domain} (сборка {env}) - этот домен должен быть в разрешённых адресах виджета в кабинете HERON Chat, иначе чат не откроется (403)",
     },
     "en": {
         "services_heron_no_key": 'the HERON script in the {env} build: no site number - it is not connected; the number (hs_…) is in the HERON dashboard, the "Sites" section',
@@ -39,6 +40,7 @@ TEXT: dict[str, dict[str, str]] = {
         "services_reserved_hint": "remove the block from site.yaml: the service comes in later HERON versions",
         "services_bad_env": "{where}: the environment name {value!r} does not fit",
         "services_env_hint": "build environment names are lowercase Latin letters, digits and hyphens: dev, prod, stage",
-        "services_chat_cors": "the chat is on in the {env} build: add {domain} to the chat's allowed addresses in the HERON Chat dashboard, otherwise the widget does not open (the hub answers 403)",
+        "services_domain_heron": "HERON: site {domain} (the {env} build) - this domain must be in the site's allowed addresses in the HERON dashboard, otherwise the hub does not answer the script (403)",
+        "services_domain_chat": "HERON: site {domain} (the {env} build) - this domain must be in the widget's allowed addresses in the HERON Chat dashboard, otherwise the chat does not open (403)",
     },
 }

@@ -408,7 +408,7 @@ If your theme is of an older version and has an inline script:
 
 ## The HERON script and the visitor's consent <a id="heron-consent"></a>
 
-The engine inserts the HERON script (`services.heron`) itself, the theme does not connect it. But the visitor's choice - whether they agree to analytics or not - is known only to the theme: it has to pass it to the script. Before consent the script sends only anonymous page views and keeps nothing in the browser.
+The engine inserts the HERON script (`services.heron`) itself, the theme does not connect it; build domains in the dashboard are the site owner's concern, not the theme's ([06](06-deploy.md#heron-script)). But the visitor's choice - whether they agree to analytics or not - is known only to the theme: it has to pass it to the script. Before consent the script sends only anonymous page views and keeps nothing in the browser.
 
 - **When.** `services.heron.enabled` - the script is connected in this build. Then always show the consent banner, even without `analytics` counters and in the dev build: this is intended, the site asks for analytics consent in any case.
 - **How.** The choice goes with a call to `window.heron.analytics.consent(true)` ("Accept") or `consent(false)` ("Decline"). The script loads `async` and can arrive later than yours: then wait for the `heron:ready` event on `document`.

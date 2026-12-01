@@ -364,8 +364,19 @@ def test_catalog_and_entry_require_https(monkeypatch):
     from heron import themes
 
     url = "http://example.com/catalog.json"
-    monkeypatch.setenv("HERON_THEMES_CATALOG", url)
+    monkeypatch.setenv(themes.CATALOG_ENV, url)
     assert [entry["name"] for entry in themes._catalog(url, 0.1)] == ["starter"]
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("каталог не https - в сеть не ходим")
+
+    monkeypatch.setattr(themes, "_opener", no_network)
     with pytest.raises(HeronError) as err:
         themes._entry("starter")
     assert err.value.code == "E032"
+    # своя подсказка: про адрес каталога и переменную, а не про файл на диске
+    assert err.value.hint.key == "themes_catalog_only_https_hint"
+    assert err.value.hint.fields["env"] == themes.CATALOG_ENV == "HERON_THEMES_URL"
+    assert "https://" in err.value.hint.text("en") and "HERON_THEMES_URL" in err.value.hint.text(
+        "en"
+    )

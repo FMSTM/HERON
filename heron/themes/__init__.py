@@ -139,7 +139,10 @@ def _catalog(url: str, timeout: float) -> list[dict[str, Any]]:
 def _entry(name: str) -> dict[str, Any]:
     url = os.environ.get(CATALOG_ENV, CATALOG_URL)
     if not url.startswith("https://"):
-        raise _fail(Msg("themes_only_https", url=url), Msg("themes_only_https_hint"))
+        raise _fail(
+            Msg("themes_only_https", url=url),
+            Msg("themes_catalog_only_https_hint", env=CATALOG_ENV),
+        )
     request = urllib.request.Request(url, headers={"User-Agent": "heron-theme"})
     try:
         with _opener(url).open(request, timeout=TIMEOUT) as response:

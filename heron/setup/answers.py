@@ -473,6 +473,40 @@ class ChatAnswers(Model):
         return self
 
 
+class HeronAnswers(Model):
+    """Скрипт HERON (`services.heron`): номер сайта, хаб и окружения.
+
+    Пустой номер - скрипт не подключается: номера в блоке нет, блок остаётся.
+    Пустой хаб - боевой хаб HERON. `envs` - как у чата: dev и prod по
+    переключателям, прочие окружения и свои значения при сохранении не теряются.
+    """
+
+    site: str = ""
+    hub: str = ""
+    envs: list[str] = Field(default_factory=lambda: ["dev", "prod"])
+
+    @field_validator("site", "hub", mode="before")
+    @classmethod
+    def _text(cls, value: Any) -> str:
+        return str(value).strip() if value is not None else ""
+
+    @model_validator(mode="after")
+    def _shape(self) -> HeronAnswers:
+        from heron.modules import services
+
+        if self.site and not services.SITE_KEY.match(self.site):
+            raise Reason("heron_site_bad", value=repr(self.site))
+        if self.hub:
+            found = services.origin(self.hub)
+            if found is None:
+                raise Reason("heron_hub_bad", value=repr(self.hub))
+            self.hub = found
+        bad = [e for e in self.envs if not re.match(r"^[a-z][a-z0-9-]*\Z", str(e))]
+        if bad:
+            raise Reason("heron_env_bad", value=repr(bad[0]))
+        return self
+
+
 class CacheAnswers(Model):
     """Сроки кэша браузера - ключи nginx.cache в site.yaml (22 §5)."""
 
@@ -656,6 +690,7 @@ class Answers(Model):
     about: AboutAnswers = Field(default_factory=AboutAnswers)
     search: SearchAnswers = Field(default_factory=SearchAnswers)
     analytics: AnalyticsAnswers = Field(default_factory=AnalyticsAnswers)
+    heron: HeronAnswers = Field(default_factory=HeronAnswers)
     chat: ChatAnswers = Field(default_factory=ChatAnswers)
     publish: PublishAnswers = Field(default_factory=PublishAnswers)
     cache: CacheAnswers = Field(default_factory=CacheAnswers)
@@ -794,6 +829,17 @@ def read(data: dict[str, Any]) -> Answers:
         "allow_prices": bool(seo.get("allow_prices")),
     }
     out["analytics"] = {key: str(analytics.get(key) or "") for key in ("ga4", "gtm", "metrika")}
+    heron = _get(data, "services.heron")
+    if isinstance(heron, str):
+        heron = {"site": heron}
+    if isinstance(heron, dict):
+        env = heron.get("env")
+        envs = [str(e) for e in env] if isinstance(env, (list, dict)) else ["dev", "prod"]
+        out["heron"] = {
+            "site": str(heron.get("site") or ""),
+            "hub": str(heron.get("hub") or ""),
+            "envs": envs,
+        }
     chat = _get(data, "services.chat")
     if isinstance(chat, dict):
         env = chat.get("env")
@@ -834,6 +880,7 @@ def read(data: dict[str, Any]) -> Answers:
             "about",
             "search",
             "analytics",
+            "heron",
             "chat",
             "publish",
             "cache",
@@ -1296,7 +1343,13 @@ def _merge_chat(out: dict[str, Any], chat: ChatAnswers) -> None:
         block["ui"] = "none"
     else:
         block.pop("ui", None)
-    wanted = [e for e in SHOWN_ENVS if e in chat.envs]
+    _merge_envs(block, chat.envs)
+    services["chat"] = block
+
+
+def _merge_envs(block: dict[str, Any], envs: list[str]) -> None:
+    """Окружения блока сервиса по переключателям dev и prod; прочее - как было."""
+    wanted = [e for e in SHOWN_ENVS if e in envs]
     env = block.get("env")
     if isinstance(env, dict):
         for name in SHOWN_ENVS:
@@ -1310,7 +1363,42 @@ def _merge_chat(out: dict[str, Any], chat: ChatAnswers) -> None:
             pass  # во всех сборках - как было
         else:
             block["env"] = [*wanted, *others]
-    services["chat"] = block
+
+
+def _merge_heron(out: dict[str, Any], heron: HeronAnswers) -> None:
+    """`services.heron` по ответам - как `services.chat`.
+
+    Короткая запись (строка) остаётся строкой, пока у блока нет ничего, кроме
+    номера; появились `hub` или `env` - пишется блок. Номер стёрли - номера в
+    блоке нет, скрипт не подключается, блок (хаб, окружения; хоть `{}`)
+    остаётся; блока не было - не заводится.
+    """
+    services = out.get("services")
+    before = services.get("heron") if isinstance(services, dict) else None
+    had = isinstance(before, (dict, str))
+    if not heron.site and not had and not heron.hub:
+        return  # скрипта не было и нет: блок не заводится
+    services = out.setdefault("services", {})
+    if isinstance(before, dict):
+        block = before
+    elif isinstance(before, str) and before.strip():
+        block = {"site": before.strip()}
+    else:
+        block = {}
+    if heron.site:
+        block["site"] = heron.site
+    else:
+        block.pop("site", None)
+    if heron.hub:
+        block["hub"] = heron.hub
+    else:
+        block.pop("hub", None)
+    _merge_envs(block, heron.envs)
+    short = isinstance(before, str) or before is None
+    if short and set(block) == {"site"}:
+        services["heron"] = block["site"]
+    else:
+        services["heron"] = block
 
 
 def merge(data: dict[str, Any], answers: Answers, spec: str) -> dict[str, Any]:
@@ -1468,6 +1556,7 @@ def merge(data: dict[str, Any], answers: Answers, spec: str) -> dict[str, Any]:
         seo["allow_prices"] = True
     else:
         seo.pop("allow_prices", None)
+    _merge_heron(out, answers.heron)
     _merge_chat(out, answers.chat)
     analytics = out.setdefault("analytics", {})
     for key in ("ga4", "gtm", "metrika"):

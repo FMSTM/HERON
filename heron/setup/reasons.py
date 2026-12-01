@@ -48,6 +48,16 @@ TEXT: dict[str, dict[str, str]] = {
         "ga4_bad": "Google Analytics {value}: ожидается G-XXXXXXX",
         "gtm_bad": "Tag Manager {value}: ожидается GTM-XXXXXX",
         "metrika_bad": "Яндекс Метрика {value}: только цифры",
+        # скрипт HERON
+        "heron_site_bad": (
+            "номер сайта HERON {value}: ожидается hs_ и 26 знаков, "
+            "например hs_01JDX8Q7M2K9V4T6R3N5P8W1ZC"
+        ),
+        "heron_hub_bad": (
+            "хаб HERON {value}: только https и только адрес сайта, без пути - "
+            "https://dev-hub.heron.software"
+        ),
+        "heron_env_bad": "окружение скрипта HERON {value}: строчная латиница, цифры и дефис",
         # HERON Chat
         "chat_widget_bad": (
             "ключ HERON Chat {value}: ожидается hcw_ и 26 знаков, "
@@ -184,6 +194,17 @@ TEXT: dict[str, dict[str, str]] = {
         "ga4_bad": "Google Analytics {value}: expected G-XXXXXXX",
         "gtm_bad": "Tag Manager {value}: expected GTM-XXXXXX",
         "metrika_bad": "Yandex Metrica {value}: digits only",
+        "heron_site_bad": (
+            "HERON site number {value}: expected hs_ and 26 characters, "
+            "e.g. hs_01JDX8Q7M2K9V4T6R3N5P8W1ZC"
+        ),
+        "heron_hub_bad": (
+            "HERON hub {value}: https only and the site address only, no path - "
+            "https://dev-hub.heron.software"
+        ),
+        "heron_env_bad": (
+            "HERON script environment {value}: lowercase Latin letters, digits and hyphens"
+        ),
         "chat_widget_bad": (
             "HERON Chat key {value}: expected hcw_ and 26 characters, "
             "e.g. hcw_DTTQXXFWX2X8F6XHB1RQXBRN8G"

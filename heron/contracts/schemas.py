@@ -302,6 +302,13 @@ EN: dict[str, tuple[str, str]] = {
         "8144af0b12",
         "The chat's own values for one environment: `services.chat.env.prod: {widget: …}`.",
     ),
+    "setup.schema.json#/$defs/HeronAnswers/description": (
+        "80bd17abf4",
+        "The HERON script (`services.heron`): site number, hub and environments.\n\n"
+        "An empty number - the script is not connected: no number in the block, the block stays.\n"
+        "An empty hub - the production HERON hub. `envs` - as for the chat: dev and prod by\n"
+        "the switches, other environments and their own values are not lost on saving.",
+    ),
     "setup.schema.json#/$defs/ChatAnswers/description": (
         "051a016897",
         "HERON Chat (`services.chat`): widget key, host, look and environments.\n\n"

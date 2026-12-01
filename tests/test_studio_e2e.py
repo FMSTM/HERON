@@ -504,3 +504,50 @@ def test_site_tab_offers_to_add_a_main_language_missing_from_the_list(tmp_path, 
     assert site["default_lang"] == "en" and set(site["languages"]) == {"ru", "de", "en"}, site
     assert (root / "content" / "en" / "index.md").is_file()
     assert [m for m in result["console"] if "pageerror" in m or "error" in m.lower()] == [], result
+
+
+def test_services_group_checks_the_heron_number_and_explains_the_chat(tmp_path, monkeypatch):
+    """Номер сайта HERON: проверка на лету, пояснение «heron главнее чата», запись блока."""
+    python = _python()
+    if python is None:
+        _no_browser("нет Playwright для Python: e2e студии пропущен")
+    monkeypatch.delenv("HERON_NOTES", raising=False)
+    root = tmp_path / "site"
+    create(root, name="Demo", languages=["en"], notes="en")
+    site, chat = "hs_01JDX8Q7M2K9V4T6R3N5P8W1ZC", "hcw_DTTQXXFWX2X8F6XHB1RQXBRN8G"
+    port = _free_port()
+    box: dict[str, str] = {}
+    ready = threading.Event()
+
+    def on_ready(token: str) -> None:
+        box["token"] = token
+        ready.set()
+
+    thread = threading.Thread(
+        target=server.run,
+        args=(root, "127.0.0.1", port),
+        kwargs={"on_ready": on_ready, "start": {"tab": "site"}},
+        daemon=True,
+    )
+    thread.start()
+    assert ready.wait(10)
+    try:
+        url = f"http://localhost:{port}/#{box['token']}"
+        done = subprocess.run(
+            [python, str(DRIVER), "heron_field", url, site, chat],
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+    finally:
+        _stop(port, box["token"], thread)
+    if done.returncode == 77:
+        _no_browser("Chromium для Playwright не запускается: e2e студии пропущен")
+    assert done.returncode == 0, done.stdout + done.stderr
+    result = json.loads(done.stdout.strip().splitlines()[-1])
+    assert (result["bad"], result["good"]) == ("true", "false"), result
+    assert result["alone"] is False and result["both"] is True, result
+    written = yaml.safe_load((root / "site.yaml").read_text("utf-8"))["services"]
+    assert written == {"heron": site, "chat": {"widget": chat}}, written
+    assert [m for m in result["console"] if "pageerror" in m or "error" in m.lower()] == [], result

@@ -101,11 +101,15 @@ const T = {
     prices: "Показывать цены в разметке", prices_h: "Если включить, уровень цен и цены из страниц попадут в разметку schema.org, и поисковик может показать их в выдаче. Выключено по умолчанию: устаревшая цена в выдаче хуже, чем никакой. Включайте, только если цены на сайте актуальны и вы готовы их публиковать.",
     g_an: "Аналитика", g_an_about: "Счётчики посещаемости. Это публичные номера, не пароли: они видны в коде страницы. Счётчики работают только в рабочей сборке (prod) и только после согласия посетителя.",
     ga4: "Google Analytics", ga4_h: "Идентификатор потока: G-XXXXXXX.", gtm: "Google Tag Manager", gtm_h: "Идентификатор контейнера: GTM-XXXXXX.", metrika: "Яндекс Метрика", metrika_h: "Номер счётчика: только цифры.",
-    g_srv: "Сервисы HERON", g_srv_about: "Встраиваемые сервисы HERON: движок сам вставляет их скрипт в страницы и открывает для них политику безопасности (CSP) - тема ничего не делает. Чат - функциональный сервис: грузится сразу, без согласия на cookie; упомяните его в политике конфиденциальности.",
+    g_srv: "Сервисы HERON", g_srv_about: "Встраиваемые сервисы HERON: движок сам вставляет их скрипт в страницы и открывает для них политику безопасности (CSP) - тема ничего не делает. Скрипт HERON (номер сайта) - один на сайт: аналитику и чат он подгружает по настройкам кабинета, а согласие посетителя на аналитику ему передаёт плашка темы. Ключ HERON Chat - прежний отдельный тег чата: функциональный сервис, грузится сразу, без согласия на cookie. Упомяните оба в политике конфиденциальности.",
+    heron_key: "Номер сайта HERON", heron_key_h: "Из кабинета HERON, раздел «Сайты»: hs_ и 26 знаков. Один скрипт хаба на сайт: аналитика HERON и чат - по настройкам в кабинете. Пусто - скрипта нет. Домен сайта (и дев-домен) добавьте в разрешённые адреса сайта в кабинете. Скрипт ждёт согласия посетителя на аналитику: белая тема показывает плашку согласия, своя тема передаёт выбор сама.", heron_key_bad: "Не похоже на номер сайта HERON: hs_ и 26 знаков (цифры и латиница без I, L, O, U).",
+    heron_adv: "Расширенные настройки скрипта HERON", heron_hub: "Хаб HERON", heron_hub_h: "Откуда грузить l.js. Пусто - боевой хаб HERON; для дев-хаба: https://dev-hub.heron.software. Только https и без пути.", heron_hub_bad: "Только https и только адрес, без пути: https://hub.example.com",
+    heron_dev: "Скрипт HERON в черновой сборке (dev)", heron_prod: "Скрипт HERON в рабочей сборке (prod)",
+    heron_over_chat: "Номер сайта HERON и ключ чата заданы вместе: в сборке, где включены оба, подключается только скрипт HERON, а тег чата пропускается (сборка предупредит). Чат при этом включается в кабинете HERON; ключ чата можно стереть.",
     chat_key: "Ключ HERON Chat", chat_key_h: "Из кабинета HERON Chat: hcw_ и 26 знаков. Пусто - чата нет. Домен сайта (и дев-домен) добавьте в разрешённые адреса чата в кабинете, иначе виджет не откроется.", chat_key_bad: "Не похоже на ключ HERON Chat: hcw_ и 26 знаков (цифры и латиница без I, L, O, U).",
     chat_adv: "Расширенные настройки чата", chat_host: "Хост чата", chat_host_h: "Откуда грузить виджет и куда он ходит. Пусто - боевой хост HERON Chat; для дев-хаба: https://dev-hub.heron.software. Только https и без пути.", chat_host_bad: "Только https и только адрес, без пути: https://hub.example.com",
     chat_ui: "Своя кнопка чата", chat_ui_full: "Да", chat_ui_full_s: "Виджет рисует свою кнопку справа внизу.", chat_ui_none: "Нет", chat_ui_none_s: "Кнопки нет: чат открывает тема.",
-    chat_dev: "В черновой сборке (dev)", chat_dev_s: "Предпросмотр и дев-домен.", chat_prod: "В рабочей сборке (prod)", chat_prod_s: "Рабочий домен сайта.",
+    chat_dev: "Чат в черновой сборке (dev)", chat_dev_s: "Предпросмотр и дев-домен.", chat_prod: "Чат в рабочей сборке (prod)", chat_prod_s: "Рабочий домен сайта.",
     g_pub: "Где публикуете", g_pub_about: "Как хранить и публиковать сайт. Конфигуратор покажет только нужные этому способу поля и запишет его файлы.",
     way_github: "GitHub", way_github_s: "код в репозитории", way_hub: "Docker Hub", way_hub_s: "свой реестр образов", way_static: "Статические файлы", way_static_s: "сервер или GitHub Pages", way_none: "Пока не знаю", way_none_s: "только сборка и просмотр",
     repo: "Репозиторий", repo_h: "владелец/имя на GitHub: you/my-site.", branch: "Ветка", branch_h: "Отправка в эту ветку запускает сборку.",
@@ -188,11 +192,15 @@ const T = {
     prices: "Show prices in markup", prices_h: "When on, the price range and the prices from your pages go into schema.org markup, and a search engine may show them in results. Off by default: an outdated price in results is worse than none. Turn it on only if the prices on the site are current and you are ready to publish them.",
     g_an: "Analytics", g_an_about: "Visit counters. These are public IDs, not passwords: they are visible in the page code. Counters run only in the working build (prod) and only after the visitor agrees.",
     ga4: "Google Analytics", ga4_h: "Measurement ID: G-XXXXXXX.", gtm: "Google Tag Manager", gtm_h: "Container ID: GTM-XXXXXX.", metrika: "Yandex Metrica", metrika_h: "Counter number: digits only.",
-    g_srv: "HERON services", g_srv_about: "Embedded HERON services: the engine inserts their script into the pages and opens the security policy (CSP) for them - the theme does nothing. The chat is a functional service: it loads right away, without cookie consent; mention it in the privacy policy.",
+    g_srv: "HERON services", g_srv_about: "Embedded HERON services: the engine inserts their script into the pages and opens the security policy (CSP) for them - the theme does nothing. The HERON script (the site number) is one per site: it loads analytics and the chat as set in the dashboard, and the theme's banner passes it the visitor's analytics consent. The HERON Chat key is the older separate chat tag: a functional service, it loads right away, without cookie consent. Mention both in the privacy policy.",
+    heron_key: "HERON site number", heron_key_h: "From the HERON dashboard, the \"Sites\" section: hs_ and 26 characters. One hub script per site: HERON analytics and the chat, as set in the dashboard. Empty - no script. Add the site domain (and the dev domain) to the site's allowed addresses in the dashboard. The script waits for the visitor's analytics consent: the white theme shows the consent banner, a custom theme passes the choice itself.", heron_key_bad: "This does not look like a HERON site number: hs_ and 26 characters (digits and Latin letters without I, L, O, U).",
+    heron_adv: "Advanced HERON script settings", heron_hub: "HERON hub", heron_hub_h: "Where l.js loads from. Empty - the production HERON hub; for the dev hub: https://dev-hub.heron.software. https only, no path.", heron_hub_bad: "https only and the address only, no path: https://hub.example.com",
+    heron_dev: "HERON script in the draft build (dev)", heron_prod: "HERON script in the working build (prod)",
+    heron_over_chat: "The HERON site number and the chat key are both set: in a build where both are on, only the HERON script is connected and the chat tag is skipped (the build warns). The chat is then turned on in the HERON dashboard; the chat key can be cleared.",
     chat_key: "HERON Chat key", chat_key_h: "From the HERON Chat dashboard: hcw_ and 26 characters. Empty - no chat. Add the site domain (and the dev domain) to the chat's allowed addresses in the dashboard, otherwise the widget does not open.", chat_key_bad: "This does not look like a HERON Chat key: hcw_ and 26 characters (digits and Latin letters without I, L, O, U).",
     chat_adv: "Advanced chat settings", chat_host: "Chat host", chat_host_h: "Where the widget loads from and talks to. Empty - the production HERON Chat host; for the dev hub: https://dev-hub.heron.software. https only, no path.", chat_host_bad: "https only and the address only, no path: https://hub.example.com",
     chat_ui: "Chat's own button", chat_ui_full: "Yes", chat_ui_full_s: "The widget draws its button at the bottom right.", chat_ui_none: "No", chat_ui_none_s: "No button: the theme opens the chat.",
-    chat_dev: "In the draft build (dev)", chat_dev_s: "Preview and the dev domain.", chat_prod: "In the working build (prod)", chat_prod_s: "The site's working domain.",
+    chat_dev: "Chat in the draft build (dev)", chat_dev_s: "Preview and the dev domain.", chat_prod: "Chat in the working build (prod)", chat_prod_s: "The site's working domain.",
     g_pub: "Where you publish", g_pub_about: "How you store and publish the site. The configurator shows only the fields that way needs and writes the files it uses.",
     way_github: "GitHub", way_github_s: "code in a repository", way_hub: "Docker Hub", way_hub_s: "your own image registry", way_static: "Static files", way_static_s: "a server or GitHub Pages", way_none: "Not sure yet", way_none_s: "build and preview only",
     repo: "Repository", repo_h: "owner/name on GitHub: you/my-site.", branch: "Branch", branch_h: "Pushes to this branch start the build.",
@@ -708,6 +716,7 @@ function gAnalytics() {
       field(t("metrika"), "analytics.metrika", t("metrika_h"), "text", { placeholder: "00000000", inputmode: "numeric" })));
 }
 const CHAT_KEY = /^hcw_[0-9A-HJKMNP-TV-Z]{26}$/;
+const SITE_KEY = /^hs_[0-9A-HJKMNP-TV-Z]{26}$/;
 const CHAT_HOST = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?::\d{1,5})?$/i;
 function checked(path, re, message) {
   // проверка формата на лету: поле подсвечивается, под ним - что не так
@@ -719,6 +728,16 @@ function checked(path, re, message) {
   return box;
 }
 function gServices() {
+  A.heron = Object.assign({ site: "", hub: "", envs: ["dev", "prod"] }, A.heron || {});
+  const s = A.heron;
+  const henv = (name) => toggle("heron-" + name, s.envs.includes(name), t("heron_" + name), t("chat_" + name + "_s"), (v) => {
+    s.envs = v ? [...new Set([...s.envs, name])] : s.envs.filter((x) => x !== name); refresh();
+  });
+  const site = h("div", { class: "field wide" }, h("label", { for: "heron.site" }, t("heron_key")), checked("heron.site", SITE_KEY, t("heron_key_bad")), hint(t("heron_key_h")), track("heron.site"));
+  const hub = h("div", { class: "field wide" }, h("label", { for: "heron.hub" }, t("heron_hub")), checked("heron.hub", CHAT_HOST, t("heron_hub_bad")), hint(t("heron_hub_h")), track("heron.hub"));
+  // при heron тег чата пропускается (services.conflict_warnings): сказать об этом сразу
+  const over = h("div", { class: "hint", role: "status", id: "heron-over-chat" }, t("heron_over_chat"));
+  const both = () => { over.hidden = !((A.heron.site || "").trim() && (A.chat.widget || "").trim()); };
   A.chat = Object.assign({ widget: "", host: "", ui: "full", envs: ["dev", "prod"] }, A.chat || {});
   const c = A.chat;
   const env = (name) => toggle("chat-" + name, c.envs.includes(name), t("chat_" + name), t("chat_" + name + "_s"), (v) => {
@@ -727,8 +746,13 @@ function gServices() {
   const key = h("div", { class: "field wide" }, h("label", { for: "chat.widget" }, t("chat_key")), checked("chat.widget", CHAT_KEY, t("chat_key_bad")), hint(t("chat_key_h")), track("chat.widget"));
   const host = h("div", { class: "field wide" }, h("label", { for: "chat.host" }, t("chat_host")), checked("chat.host", CHAT_HOST, t("chat_host_bad")), hint(t("chat_host_h")), track("chat.host"));
   const ui = h("div", { class: "field wide" }, h("span", { class: "legend" }, t("chat_ui")), choices("chat.ui", [["full", t("chat_ui_full"), t("chat_ui_full_s")], ["none", t("chat_ui_none"), t("chat_ui_none_s")]], render));
+  for (const el of [site, key]) el.addEventListener("input", both);
+  both();
   return group("srv", "7", t("g_srv"), t("g_srv_about"), null,
-    h("div", { class: "grid" }, key, env("dev"), env("prod")),
+    h("div", { class: "grid" }, site, henv("dev"), henv("prod")),
+    h("details", { style: "margin-top:.75rem" }, h("summary", {}, t("heron_adv")), h("div", { class: "grid" }, hub)),
+    h("div", { class: "grid", style: "margin-top:1rem" }, key, env("dev"), env("prod")),
+    over,
     h("details", { style: "margin-top:.75rem" }, h("summary", {}, t("chat_adv")), h("div", { class: "grid" }, host, ui)));
 }
 function imageOf(env) {

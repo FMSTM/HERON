@@ -262,6 +262,51 @@ def lost_lang(url: str) -> int:
     return 0
 
 
+def heron_field(url: str, site: str, chat: str) -> int:
+    """Группа «Сервисы HERON»: номер сайта проверяется на лету, при ключе чата - пояснение.
+
+    Печатает: aria-invalid при кривом и верном номере, видно ли пояснение «heron
+    главнее чата» без ключа чата и с ним, текст итога записи и консоль.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return SKIP
+
+    console: list[str] = []
+    with sync_playwright() as play:
+        try:
+            browser = play.chromium.launch()
+        except Exception:  # noqa: BLE001 - браузера нет или он не запускается
+            return SKIP
+        page = browser.new_context(viewport={"width": 1400, "height": 1000}).new_page()
+        page.on("console", lambda m: console.append(f"{m.type}: {m.text}"))
+        page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
+        page.goto(url)
+        field = '[id="heron.site"]'
+        page.wait_for_selector(field, timeout=30000)
+        page.fill(field, "hs_short")
+        bad = page.get_attribute(field, "aria-invalid")
+        page.fill(field, site)
+        good = page.get_attribute(field, "aria-invalid")
+        alone = page.is_visible("#heron-over-chat")
+        page.fill('[id="chat.widget"]', chat)
+        both = page.is_visible("#heron-over-chat")
+        page.click("#save")
+        page.wait_for_selector("#toast li", state="visible", timeout=60000)
+        result = {
+            "bad": bad,
+            "good": good,
+            "alone": alone,
+            "both": both,
+            "saved": page.inner_text("#toast"),
+            "console": console,
+        }
+        browser.close()
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
 def move_into(url: str, root: str) -> int:
     """Перетаскивание страницы в папку 0.2: вопрос о страницах, которые выпадут из prod.
 
@@ -419,6 +464,8 @@ if __name__ == "__main__":
         sys.exit(race(sys.argv[2]))
     if sys.argv[1] == "lost_lang":
         sys.exit(lost_lang(sys.argv[2]))
+    if sys.argv[1] == "heron_field":
+        sys.exit(heron_field(*sys.argv[2:5]))
     if sys.argv[1] == "move_into":
         sys.exit(move_into(sys.argv[2], sys.argv[3]))
     sys.exit(main(*sys.argv[1:4]))

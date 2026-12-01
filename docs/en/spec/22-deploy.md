@@ -101,7 +101,7 @@ Inputs of the `site-image.yml` workflow (one output - `image`, the full image na
 **Rendition cache in CI.** Without it every build is cold: on a site with a hundred images that is minutes of CPU time for any text edit. This is a recipe for the site's own workflow only. `site-image.yml` does not save a rendition cache: every build of it is cold. In a build with `--out` the cache lives next to the output folder, in `.heron-cache/`, and goes into the runner cache as an ordinary folder:
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
   with:
     path: .heron-cache
     key: heron-media-${{ hashFiles('media/**', 'theme/theme.yaml') }}
@@ -115,7 +115,7 @@ The cache affects only speed. Lost, stale, not restored - the build is simply co
 **If the site turned on `build.updated_from: git`, the history has to reach the build.** GitHub Actions clones the repository shallow - only the last commit - and then the history formally exists but has no dates: the engine falls back to file times, and after the clone all files are dated with the clone time. The whole site claims it was updated today, at every build. One line fixes it:
 
 ```yaml
-- uses: actions/checkout@v7
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     fetch-depth: 0
 ```

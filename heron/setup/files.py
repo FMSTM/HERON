@@ -221,6 +221,16 @@ def image_yml(answers: Answers, lang: str) -> Generated:
     return Generated(".github/workflows/image.yml", text)
 
 
+# Actions сайтового pages.yml - по полному SHA коммита с версией в комментарии,
+# как в CI движка: тег можно перевесить, коммит - нет. Обновлять вместе с
+# примерами в 22 §5 (tests/test_setup_pages_pins.py сверяет).
+PAGES_ACTIONS = {
+    "checkout": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+    "upload": "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0",
+    "deploy": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1",
+}
+
+
 def pages_yml(answers: Answers, lang: str) -> Generated:
     t = T[lang]
     p = answers.publish
@@ -242,7 +252,7 @@ def pages_yml(answers: Answers, lang: str) -> Generated:
         + "    environment:\n"
         + "      name: github-pages\n"
         + "    steps:\n"
-        + "      - uses: actions/checkout@v7\n"
+        + f"      - uses: {PAGES_ACTIONS['checkout']}\n"
         + "        with:\n"
         + "          fetch-depth: 0\n"
         + "      - name: build\n"
@@ -253,10 +263,10 @@ def pages_yml(answers: Answers, lang: str) -> Generated:
         + f" build . --env {p.env}"
         + (" --strict" if p.env == "prod" else "")
         + "\n"
-        + "      - uses: actions/upload-pages-artifact@v4\n"
+        + f"      - uses: {PAGES_ACTIONS['upload']}\n"
         + "        with:\n"
         + "          path: dist\n"
-        + "      - uses: actions/deploy-pages@v5\n"
+        + f"      - uses: {PAGES_ACTIONS['deploy']}\n"
     )
     return Generated(".github/workflows/pages.yml", text)
 
